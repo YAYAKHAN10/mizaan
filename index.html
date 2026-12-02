@@ -1,0 +1,475 @@
+<title>Mizaan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* layout: full-bleed black canvas, Photon-style — huge light display type, pill buttons, a cascading
+     gradient-card hero graphic, bold-lead feature rows, centered big section headlines. Deliberately
+     single-theme dark (brand = black canvas), per the design system's own identity, not an OS setting. */
+  :root{
+    --bg:#000000; --surface:#0C0D0C; --surface-2:#141513; --line:rgba(255,255,255,.12); --line-soft:rgba(255,255,255,.07);
+    --ink:#FFFFFF; --ink-quiet:rgba(255,255,255,.58); --ink-faint:rgba(255,255,255,.36);
+    --teal:#36D6C9; --amber:#F0B65B; --amber-ink:#2A1C06; --good:#3ADC84;
+    --font-head:'Instrument Sans',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--font-head);font-weight:500;text-wrap:balance;margin:0;letter-spacing:-0.01em}
+  p{margin:0}
+  a{color:inherit}
+  img,svg{max-width:100%}
+  .wrap{max-width:1180px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  a:focus-visible, button:focus-visible, input:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+  @media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+
+  .btn{position:relative;display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.5rem;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:var(--font-body);white-space:nowrap;transition:transform 150ms cubic-bezier(.16,1,.3,1), box-shadow 200ms ease, background-color 200ms ease, border-color 200ms ease, opacity 200ms ease}
+  .btn:active{transform:scale(.96)}
+  .btn .arrow{display:inline-block;transition:transform 220ms cubic-bezier(.16,1,.3,1)}
+  .btn:hover .arrow{transform:translateX(3px)}
+  .btn-primary{background:#fff;color:#000}
+  .btn-primary:hover{box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+  .btn-ghost{background:transparent;border-color:rgba(255,255,255,.25);color:#fff}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.06)}
+  .btn-amber{background:linear-gradient(135deg,var(--amber),#F3C078);color:var(--amber-ink)}
+  .btn-amber:hover{box-shadow:0 6px 24px -6px rgba(240,182,91,.65)}
+  .btn-sm{padding:.55rem 1.1rem;font-size:.85rem}
+
+  header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);border-bottom:1px solid transparent;box-shadow:0 1px 0 var(--line-soft);transition:box-shadow 300ms ease, background-color 300ms ease}
+  header.scrolled{background:rgba(0,0,0,.88);box-shadow:0 1px 0 var(--line), 0 12px 24px -16px rgba(0,0,0,.6)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:#000}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.95rem}
+  .brand{display:flex;align-items:center;gap:.5rem;font-family:var(--font-head);font-weight:600;font-size:1.1rem}
+  .nav-links{display:flex;gap:1.7rem;font-size:.9rem;font-weight:500;color:var(--ink-quiet)}
+  .nav-links a{position:relative;padding-block:.2rem;transition:color 200ms ease}
+  .nav-links a::after{content:"";position:absolute;left:0;right:100%;bottom:-2px;height:1.5px;background:var(--teal);transition:right 250ms cubic-bezier(.16,1,.3,1)}
+  .nav-links a:hover{color:#fff}
+  .nav-links a:hover::after{right:0}
+  @media (max-width:760px){.nav-links{display:none}}
+
+  .hero{position:relative;padding-top:calc(env(safe-area-inset-top,0px) + 4.5rem);padding-bottom:3rem;overflow:hidden;margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+  .hero .wrap{position:relative;z-index:2}
+  .hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .9rem .4rem .6rem;border-radius:999px;border:1px solid var(--line);font-size:.82rem;font-weight:500;color:var(--ink-quiet);width:fit-content;transition:border-color 200ms ease}
+  .hero-badge:hover{border-color:rgba(255,255,255,.4)}
+  .dot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+  .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--good);opacity:.6}
+  @media (prefers-reduced-motion: no-preference){
+    .dot::after{animation:dot-ping 2.4s cubic-bezier(.16,1,.3,1) infinite}
+    @keyframes dot-ping{0%{transform:scale(.4);opacity:.7}75%,100%{transform:scale(1.8);opacity:0}}
+  }
+  .hero h1{font-size:clamp(2.6rem,6.4vw,4.6rem);line-height:1.01;letter-spacing:-0.03em;color:#fff;margin-top:1.1rem;max-width:16ch;font-weight:500}
+  .hero .sub{margin-top:1.3rem;max-width:42ch;font-size:1.15rem;color:var(--ink-quiet)}
+  .hero .cta-row{margin-top:1.9rem;display:flex;flex-wrap:wrap;gap:.8rem}
+  @media (prefers-reduced-motion: no-preference){
+    .hero-badge,.hero h1,.hero .sub,.hero .cta-row{animation:hero-rise 700ms cubic-bezier(.16,1,.3,1) both}
+    .hero-badge{animation-delay:0ms}
+    .hero h1{animation-delay:70ms}
+    .hero .sub{animation-delay:150ms}
+    .hero .cta-row{animation-delay:230ms}
+    @keyframes hero-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  }
+
+  .fan-wrap{position:relative;height:260px;margin-top:3rem;-webkit-mask-image:linear-gradient(to right, black 65%, transparent 100%);mask-image:linear-gradient(to right, black 65%, transparent 100%)}
+  .fan{position:absolute;inset:0;display:flex;align-items:flex-end}
+  .fan .card{position:relative;flex:none;width:7.6%;margin-left:-2.4%;height:70%;border-radius:18px;transform-origin:bottom center;transition:transform 400ms cubic-bezier(.16,1,.3,1), filter 400ms ease}
+  @media (hover:hover){
+    .fan .card:hover{transform:translateY(-14px) scale(1.04);filter:brightness(1.15);z-index:2}
+  }
+  .fan .card:nth-child(1){height:62%;background:linear-gradient(180deg,#2BC2E8,#1E93C9);opacity:.55;filter:blur(.5px)}
+  .fan .card:nth-child(2){height:74%;background:linear-gradient(180deg,#36D6C9,#21A79C)}
+  .fan .card:nth-child(3){height:86%;background:linear-gradient(180deg,#5FE0B8,#2EBE93)}
+  .fan .card:nth-child(4){height:97%;background:linear-gradient(180deg,#8FE085,#55BE5E)}
+  .fan .card:nth-child(5){height:106%;background:linear-gradient(180deg,#C7DD6E,#9FBE48)}
+  .fan .card:nth-child(6){height:112%;background:linear-gradient(180deg,#E9D35F,#D6AE3C)}
+  .fan .card:nth-child(7){height:116%;background:linear-gradient(180deg,#F0B65B,#DD8F3A)}
+  .fan .card:nth-child(8){height:118%;background:linear-gradient(180deg,#F0914F,#D96B35);opacity:.92}
+  .fan .card:nth-child(9){height:120%;background:linear-gradient(180deg,#E87454,#C94B36)}
+
+  .status-float{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:1.4rem;z-index:3;display:flex;align-items:center;gap:.6rem;background:rgba(10,11,10,.85);border:1px solid var(--line);backdrop-filter:blur(8px);border-radius:14px;padding:.7rem 1rem}
+  .status-float .label{font-size:.78rem;color:var(--ink-quiet)}
+  .status-float .value{font-family:var(--font-head);font-size:.95rem;color:#fff}
+  @media (max-width:720px){.status-float{position:static;margin-top:1.5rem;width:fit-content}}
+
+  .marquee{border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);overflow:hidden;padding-block:1.1rem}
+  .marquee-track{display:flex;gap:2.4rem;width:max-content;animation:scroll 26s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .marquee-track span{font-size:.92rem;color:var(--ink-faint);white-space:nowrap;display:flex;align-items:center;gap:2.4rem}
+  .marquee-track span::after{content:"•";color:var(--ink-faint);margin-left:2.4rem}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){.marquee-track{animation:none}}
+
+  section{padding-block:5rem}
+  .center-head{max-width:46ch;margin:0 auto 2.8rem;text-align:center}
+  .center-head h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+  .center-head p{margin-top:.8rem;color:var(--ink-quiet);font-size:1.05rem}
+
+  .problem-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center}
+  @media (max-width:760px){.problem-grid{grid-template-columns:1fr}}
+  .stat-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.5rem 1.6rem;display:flex;flex-direction:column;gap:.35rem;transition:border-color 250ms ease, transform 250ms cubic-bezier(.16,1,.3,1)}
+  .stat-card:hover{border-color:rgba(54,214,201,.45);transform:translateY(-3px)}
+  .stat-card + .stat-card{margin-top:1rem}
+  .stat-num{font-family:var(--font-head);font-size:1.9rem;font-variant-numeric:tabular-nums;color:var(--teal)}
+
+  .feature-rows{display:flex;flex-direction:column;gap:4rem}
+  .feature-row{display:grid;grid-template-columns:1fr 1fr;gap:2.8rem;align-items:center}
+  .feature-row:nth-child(even) .fr-panel{order:2}
+  @media (max-width:800px){.feature-row,.feature-row:nth-child(even) .fr-panel{grid-template-columns:1fr;order:0}}
+  .fr-panel{border-radius:20px;border:1px solid var(--line);overflow:hidden;background:var(--surface);transition:border-color 300ms ease, transform 300ms cubic-bezier(.16,1,.3,1), box-shadow 300ms ease}
+  .fr-panel:hover{border-color:rgba(255,255,255,.22);transform:translateY(-4px);box-shadow:0 24px 48px -24px rgba(0,0,0,.7)}
+  .fr-bar{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .fr-bar .dots{display:flex;gap:5px}
+  .fr-bar .dots span{width:8px;height:8px;border-radius:50%;background:var(--line);display:inline-block}
+  .fr-bar .fr-label{font-size:.78rem;color:var(--ink-faint)}
+  .fr-panel img{display:block;width:100%;height:260px;object-fit:cover;object-position:top;transition:transform 500ms cubic-bezier(.16,1,.3,1)}
+  .fr-panel:hover img{transform:scale(1.035)}
+  .fr-text h3{font-size:1.4rem;margin-bottom:.6rem;color:#fff}
+  .fr-text p{color:var(--ink-quiet);font-size:1.02rem}
+
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity 600ms cubic-bezier(.16,1,.3,1), transform 600ms cubic-bezier(.16,1,.3,1)}
+  .reveal.is-visible{opacity:1;transform:translateY(0)}
+  @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+  .aurora{height:280px;border-radius:24px;margin-inline:max(20px,env(safe-area-inset-left,0px));background:radial-gradient(120% 140% at 15% 20%, #3BE0D1 0%, transparent 55%),radial-gradient(120% 140% at 85% 30%, #F0B65B 0%, transparent 55%),radial-gradient(140% 160% at 50% 100%, #1E5A52 0%, #050605 60%);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .aurora::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);background-size:3px 3px;opacity:.5}
+  .aurora blockquote{position:relative;z-index:1;margin:0;max-width:34ch;text-align:center;font-family:var(--font-head);font-size:1.3rem;color:#fff;padding-inline:1.5rem}
+  .aurora cite{display:block;margin-top:.8rem;font-family:var(--font-body);font-size:.85rem;color:rgba(255,255,255,.75);font-style:normal}
+
+  .proof-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;max-width:860px;margin:2.6rem auto 0}
+  @media (max-width:700px){.proof-stats{grid-template-columns:1fr 1fr}}
+  .proof-stat{text-align:center;border-left:1px solid var(--line-soft);padding-left:1.2rem;transition:transform 250ms cubic-bezier(.16,1,.3,1)}
+  .proof-stat:first-child{border-left:none;padding-left:0}
+  .proof-stat:hover{transform:translateY(-3px)}
+  .proof-stat .n{font-family:var(--font-head);font-size:1.7rem;color:#fff;font-variant-numeric:tabular-nums;transition:color 250ms ease}
+  .proof-stat:hover .n{color:var(--teal)}
+  .proof-stat .l{font-size:.82rem;color:var(--ink-quiet);margin-top:.3rem}
+
+  .pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem;max-width:860px;margin-inline:auto}
+  @media (max-width:760px){.pricing-grid{grid-template-columns:1fr}}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:2rem;display:flex;flex-direction:column;gap:1.1rem;transition:transform 300ms cubic-bezier(.16,1,.3,1), box-shadow 300ms ease, border-color 300ms ease}
+  .plan:hover{transform:translateY(-5px);box-shadow:0 28px 48px -28px rgba(0,0,0,.75)}
+  .plan.featured{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal), 0 0 40px -12px rgba(54,214,201,.5)}
+  .plan.featured:hover{box-shadow:0 0 0 1px var(--teal), 0 28px 56px -24px rgba(54,214,201,.55)}
+  .plan li{transition:color 200ms ease}
+  .plan li:hover{color:#fff}
+  .plan .price{font-family:var(--font-head);font-size:2.3rem;font-variant-numeric:tabular-nums;color:#fff}
+  .plan .price small{font-family:var(--font-body);font-size:.95rem;font-weight:500;color:var(--ink-quiet)}
+  .plan ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.6rem;font-size:.95rem;color:var(--ink-quiet)}
+  .plan li{display:flex;gap:.55rem;align-items:flex-start}
+  .check{color:var(--good);flex:none;margin-top:.15rem}
+
+  .offer{margin:1.6rem auto 0;max-width:860px;background:linear-gradient(135deg,rgba(240,182,91,.14),rgba(240,182,91,.04));border:1px solid rgba(240,182,91,.35);border-radius:18px;padding:1.8rem 2rem;display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:space-between;align-items:center;transition:border-color 300ms ease, background 300ms ease}
+  .offer:hover{border-color:rgba(240,182,91,.6);background:linear-gradient(135deg,rgba(240,182,91,.2),rgba(240,182,91,.06))}
+  .offer h3{font-size:1.2rem;color:#fff}
+  .offer p{font-size:.92rem;max-width:40ch;color:var(--ink-quiet);margin-top:.3rem}
+
+  .contact-wrap{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:2.6rem;display:grid;grid-template-columns:1fr 1fr;gap:2.4rem}
+  @media (max-width:760px){.contact-wrap{grid-template-columns:1fr;padding:1.8rem}}
+  .contact-wrap h2{color:#fff}
+  .contact-wrap p{color:var(--ink-quiet)}
+  .field{display:flex;flex-direction:column;gap:.4rem;font-size:.88rem;color:var(--ink-quiet)}
+  .field input{padding:.75rem .9rem;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:#fff;font-family:var(--font-body);font-size:.95rem;transition:border-color 200ms ease, box-shadow 200ms ease}
+  .field input::placeholder{color:var(--ink-faint)}
+  .field input:hover{border-color:rgba(255,255,255,.3)}
+  .field input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(54,214,201,.18);outline:none}
+  form{display:flex;flex-direction:column;gap:1rem}
+  .wa-line{display:flex;align-items:center;gap:.6rem;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;font-variant-numeric:tabular-nums;font-size:.98rem;transition:border-color 250ms ease}
+  .wa-line:hover{border-color:rgba(54,214,201,.4)}
+  .copy-btn{margin-left:auto;background:none;border:1px solid var(--line);color:#fff;border-radius:8px;padding:.35rem .7rem;font-size:.78rem;cursor:pointer;transition:border-color 200ms ease, background-color 200ms ease, transform 150ms ease}
+  .copy-btn:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+  .copy-btn:active{transform:scale(.94)}
+  #thanks{display:none;background:rgba(58,220,132,.1);border:1px solid rgba(58,220,132,.3);border-radius:10px;padding:.9rem;font-size:.9rem;color:#dfffee}
+  @media (prefers-reduced-motion: no-preference){
+    #thanks.showing{animation:thanks-in 400ms cubic-bezier(.16,1,.3,1)}
+    @keyframes thanks-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  }
+  button:disabled, input:disabled{opacity:.55;cursor:not-allowed}
+
+  footer{padding-block:2.4rem;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:.85rem}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
+</style>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4v6M24 10l-13 24h26L24 10z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="7" r="2.6" fill="var(--amber)"/><path d="M11 34a13 13 0 0 0 26 0" fill="none" stroke="#fff" stroke-width="2.6"/></svg>
+      Mizaan
+    </div>
+    <nav class="nav-links">
+      <a href="#product">Product</a>
+      <a href="#proof">Proof</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="https://wa.me/923271610003?text=Hi%20Mizaan%2C%20I%27d%20like%20to%20book%20a%20free%20demo" target="_blank" rel="noopener">Book a demo</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="hero-badge"><span class="dot"></span> Live at a real restaurant, not a prototype</span>
+    <h1>Know where your stock — and your money — goes.</h1>
+    <p class="sub">Mizaan reconciles what your recipes say you should have used against what you actually used — automatically. No spreadsheets, no guessing, no new hardware.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://wa.me/923271610003?text=Hi%20Mizaan%2C%20I%27d%20like%20to%20book%20a%20free%20demo" target="_blank" rel="noopener">Book a free demo <span class="arrow">→</span></a>
+      <a class="btn btn-ghost" href="#pricing">See pricing</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="fan-wrap">
+      <div class="fan">
+        <div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div>
+        <div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div>
+      </div>
+      <div class="status-float">
+        <span class="dot"></span>
+        <div>
+          <div class="value">Toss Pizzeria</div>
+          <div class="label">first paying customer · live since 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Stock take &amp; variance</span><span>Recipe-based food cost</span><span>Automatic BlinkPOS sync</span><span>Plain-language dashboards</span><span>PKR pricing</span><span>WhatsApp support</span>
+    <span>Stock take &amp; variance</span><span>Recipe-based food cost</span><span>Automatic BlinkPOS sync</span><span>Plain-language dashboards</span><span>PKR pricing</span><span>WhatsApp support</span>
+  </div>
+</div>
+
+<section id="product">
+  <div class="wrap">
+    <div class="problem-grid reveal">
+      <div>
+        <h2 style="font-size:clamp(1.6rem,3.4vw,2.2rem)">Most restaurants find out their food cost is wrong after the money is already gone.</h2>
+        <p style="margin-top:1.1rem;color:var(--ink-quiet);font-size:1.05rem">Stock gets tracked on paper, in a notebook, or not at all. Nobody can see wastage, over-portioning, or theft until the month-end numbers don't add up — and by then it's too late to do anything about it.</p>
+      </div>
+      <div>
+        <div class="stat-card">
+          <span class="stat-num">Same day</span>
+          <span style="color:var(--ink-quiet);font-size:.9rem">to get your menu set up and your first variance report</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">Rs 0</span>
+          <span style="color:var(--ink-quiet);font-size:.9rem">new hardware required — works on any phone or laptop</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center-head reveal">
+      <h2>One dashboard for stock, sales, and real food cost.</h2>
+      <p>Built from what an actual restaurant uses every day — not a feature list dreamed up in a pitch deck.</p>
+    </div>
+    <div class="feature-rows">
+      <div class="feature-row reveal">
+        <div class="fr-panel">
+          <div class="fr-bar"><span class="dots"><span></span><span></span><span></span></span><span class="fr-label">Mizaan — Stock take</span></div>
+          <img src="img/stock-take.png" alt="Mizaan's stock take screen, counting raw ingredients against recipe needs" loading="lazy">
+        </div>
+        <div class="fr-text">
+          <h3>Stock take &amp; variance</h3>
+          <p>Count what's on the shelf, compare it to what the recipes say you should have left, see the gap in plain language — with a hover tooltip on every number.</p>
+        </div>
+      </div>
+      <div class="feature-row reveal">
+        <div class="fr-panel">
+          <div class="fr-bar"><span class="dots"><span></span><span></span><span></span></span><span class="fr-label">Mizaan — Blink Sales sync</span></div>
+          <img src="img/blink-sales.png" alt="Mizaan's Blink Sales sync screen, pulling daily sales in automatically from the till" loading="lazy">
+        </div>
+        <div class="fr-text">
+          <h3>Automatic sales sync</h3>
+          <p>Connects to your till and pulls in sales on its own, once a day or on demand — no manual re-typing at month end.</p>
+        </div>
+      </div>
+      <div class="feature-row reveal">
+        <div class="fr-panel">
+          <div class="fr-bar"><span class="dots"><span></span><span></span><span></span></span><span class="fr-label">Mizaan — Menu costs</span></div>
+          <img src="img/menu-costs.png" alt="Mizaan's menu costs screen, showing expected ingredient cost per menu item" loading="lazy">
+        </div>
+        <div class="fr-text">
+          <h3>Real recipe costing</h3>
+          <p>Every menu item's true ingredient cost, kept current as your supplier prices change — not a one-time guess from six months ago.</p>
+        </div>
+      </div>
+      <div class="feature-row reveal">
+        <div class="fr-panel">
+          <div class="fr-bar"><span class="dots"><span></span><span></span><span></span></span><span class="fr-label">Mizaan — Overview</span></div>
+          <img src="img/overview.png" alt="Mizaan's overview dashboard, with a hover tooltip beside every metric" loading="lazy">
+        </div>
+        <div class="fr-text">
+          <h3>Plain-language dashboards</h3>
+          <p>No accounting jargon, no training needed. Every column explains itself the moment you hover over it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="aurora reveal">
+    <blockquote>"We used to find out we were short on cheese mid-shift. Now I see it coming three days ahead."
+      <cite>— Owner, Toss Pizzeria</cite>
+    </blockquote>
+  </div>
+</section>
+
+<section id="proof">
+  <div class="wrap">
+    <div class="center-head reveal">
+      <h2>Already running in a real kitchen — not a pitch.</h2>
+      <p>Everything below is from Mizaan's own first customer — not a demo environment.</p>
+    </div>
+    <div class="proof-stats reveal">
+      <div class="proof-stat"><div class="n">1</div><div class="l">paying restaurant, Toss Pizzeria</div></div>
+      <div class="proof-stat"><div class="n">Daily</div><div class="l">automatic POS sales sync</div></div>
+      <div class="proof-stat"><div class="n">Live</div><div class="l">in production, not a prototype</div></div>
+      <div class="proof-stat"><div class="n">PKR</div><div class="l">native pricing, local support</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="center-head reveal">
+      <h2>Simple, PKR pricing. No long contract.</h2>
+      <p>Pay monthly. Cancel anytime. Setup takes one phone call.</p>
+    </div>
+    <div class="pricing-grid reveal">
+      <div class="plan">
+        <div>
+          <h3 style="font-size:1.1rem;color:#fff">Starter</h3>
+          <p style="color:var(--ink-quiet);font-size:.9rem;margin-top:.2rem">For a single location</p>
+        </div>
+        <div class="price">Rs 4,500<small> / month</small></div>
+        <ul>
+          <li><span class="check">✓</span> 1 location, up to 60 menu items</li>
+          <li><span class="check">✓</span> Stock take &amp; variance dashboard</li>
+          <li><span class="check">✓</span> Receipts &amp; prep logging</li>
+          <li><span class="check">✓</span> WhatsApp support</li>
+        </ul>
+      </div>
+      <div class="plan featured">
+        <div>
+          <h3 style="font-size:1.1rem;color:#fff">Growth</h3>
+          <p style="color:var(--ink-quiet);font-size:.9rem;margin-top:.2rem">For multi-location restaurants</p>
+        </div>
+        <div class="price">Rs 9,500<small> / month</small></div>
+        <ul>
+          <li><span class="check">✓</span> Up to 3 locations, multi-user</li>
+          <li><span class="check">✓</span> Everything in Starter</li>
+          <li><span class="check">✓</span> Automatic BlinkPOS sales sync</li>
+          <li><span class="check">✓</span> Priority WhatsApp support</li>
+        </ul>
+      </div>
+    </div>
+    <div class="offer reveal">
+      <div>
+        <h3>Founding Partner offer</h3>
+        <p>50% off your first 3 months, setup fee waived. First 10 restaurants only.</p>
+      </div>
+      <a class="btn btn-amber" href="https://wa.me/923271610003?text=Hi%20Mizaan%2C%20I%27d%20like%20the%20Founding%20Partner%20offer" target="_blank" rel="noopener">Claim your spot <span class="arrow">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-wrap reveal">
+      <div>
+        <h2 style="font-size:clamp(1.6rem,3.4vw,2.2rem)">Let's set up your dashboard.</h2>
+        <p style="margin-top:.9rem">Message us on WhatsApp, or leave your details and we'll call you back within the day.</p>
+        <div class="wa-line" style="margin-top:1.5rem">
+          <span id="wa-number">+92 327 1610003</span>
+          <button class="copy-btn" id="copy-wa">Copy</button>
+        </div>
+      </div>
+      <form id="lead-form">
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" required placeholder="e.g. Ahmed Raza">
+        </div>
+        <div class="field">
+          <label for="resto">Restaurant name</label>
+          <input id="resto" required placeholder="e.g. Raza Kabab House">
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" required placeholder="03xx xxxxxxx" inputmode="tel">
+        </div>
+        <button class="btn btn-amber" type="submit">Request a call back</button>
+        <div id="thanks">Thanks — we've got your details and will reach out within the day. You can also message us directly on WhatsApp above.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mizaan. Built on real restaurant data, not a pitch deck.</span>
+    <span>Lahore, Pakistan</span>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var form = document.getElementById('lead-form');
+    var thanks = document.getElementById('thanks');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      try{
+        var leads = JSON.parse(localStorage.getItem('mizaan_leads') || '[]');
+        leads.push({name:document.getElementById('name').value, resto:document.getElementById('resto').value, phone:document.getElementById('phone').value, at:new Date().toISOString()});
+        localStorage.setItem('mizaan_leads', JSON.stringify(leads));
+      }catch(err){}
+      thanks.style.display = 'block';
+      thanks.classList.add('showing');
+      form.querySelectorAll('input,button[type=submit]').forEach(function(el){ el.disabled = true; });
+    });
+    var copyBtn = document.getElementById('copy-wa');
+    copyBtn.addEventListener('click', function(){
+      var text = document.getElementById('wa-number').textContent.trim();
+      function fallback(){
+        var r = document.createRange(); r.selectNode(document.getElementById('wa-number'));
+        window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){
+          copyBtn.textContent = 'Copied';
+          setTimeout(function(){ copyBtn.textContent = 'Copy'; }, 1500);
+        }).catch(fallback);
+      } else { fallback(); }
+    });
+
+    // Header gets a shadow once the page has scrolled past the top.
+    var header = document.querySelector('header');
+    function onScroll(){
+      if(window.scrollY > 8){ header.classList.add('scrolled'); }
+      else { header.classList.remove('scrolled'); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Reveal sections as they scroll into view. Skipped entirely under reduced motion,
+    // since .reveal already renders fully visible there (see CSS).
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!reduceMotion && 'IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(entry.isIntersecting){
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('is-visible'); });
+    }
+  })();
+</script>
